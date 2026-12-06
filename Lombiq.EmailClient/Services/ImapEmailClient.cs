@@ -69,7 +69,7 @@ public class ImapEmailClient : IEmailClient
         return await SaveAttachmentToMemoryAsync(attachmentEntity);
     }
 
-    private async Task<MimeMessage> GetOrDownloadMessageByUniqueIdAsync(uint uid, IMailFolder openedFolder = null)
+    private async Task<MimeMessage> GetOrDownloadMessageByUniqueIdAsync(uint uid, IMailFolder? openedFolder = null)
     {
         if (_downloadedMessages.TryGetValue(uid, out var message))
         {
@@ -159,7 +159,7 @@ public class ImapEmailClient : IEmailClient
     private static IEnumerable<EmailAddress> CreateEmailAddresses(IEnumerable<MailboxAddress> mailboxes) =>
         mailboxes.Select(m => new EmailAddress { DisplayName = m.Name, Address = m.Address });
 
-    private async Task<IMailFolder> OpenFolderAsync(string folderName = null)
+    private async Task<IMailFolder> OpenFolderAsync(string? folderName = null)
     {
         var folder = string.IsNullOrEmpty(folderName)
             ? _imapClient.Inbox
