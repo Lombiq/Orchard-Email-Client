@@ -10,7 +10,7 @@ public class AttachmentMetadata
     /// <summary>
     /// Gets or sets the file name of the attachment.
     /// </summary>
-    public string FileName { get; set; }
+    public string? FileName { get; set; }
 
     /// <summary>
     /// Gets or sets the MIME type of the attachment (e.g., <see cref="MediaTypeNames.Application.Pdf"/>).

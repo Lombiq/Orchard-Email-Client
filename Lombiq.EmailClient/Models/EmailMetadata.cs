@@ -9,7 +9,7 @@ public class EmailMetadata
     /// Gets or sets the unique identifier of the email from the Message-ID header.
     /// This is globally unique across all emails.
     /// </summary>
-    public string GlobalMessageId { get; set; }
+    public string? GlobalMessageId { get; set; }
 
     /// <summary>
     /// Gets or sets the name of the protocol used to fetch the email (e.g., "IMAP", "JMAP", "GMAIL_API").
