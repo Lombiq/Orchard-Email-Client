@@ -25,7 +25,7 @@ public class EmailSyncSettingsDisplayDriver : SiteDisplayDriver<EmailSyncSetting
         _hca = hca;
     }
 
-    public override async Task<IDisplayResult> EditAsync(ISite model, EmailSyncSettings section, BuildEditorContext context)
+    public override async Task<IDisplayResult?> EditAsync(ISite model, EmailSyncSettings section, BuildEditorContext context)
     {
         if (!await AuthorizeAsync(context)) return null;
 
@@ -34,7 +34,7 @@ public class EmailSyncSettingsDisplayDriver : SiteDisplayDriver<EmailSyncSetting
             .OnGroup(GroupId);
     }
 
-    public override async Task<IDisplayResult> UpdateAsync(ISite model, EmailSyncSettings section, UpdateEditorContext context)
+    public override async Task<IDisplayResult?> UpdateAsync(ISite model, EmailSyncSettings section, UpdateEditorContext context)
     {
         if (await AuthorizeAsync(context) &&
             await context.CreateModelAsync<EmailSyncSettings>(Prefix) is { } viewModel)

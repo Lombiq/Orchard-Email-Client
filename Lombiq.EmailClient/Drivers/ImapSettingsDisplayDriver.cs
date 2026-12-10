@@ -25,7 +25,7 @@ public class ImapSettingsDisplayDriver : SiteDisplayDriver<ImapSettings>
         _hca = hca;
     }
 
-    public override async Task<IDisplayResult> EditAsync(ISite model, ImapSettings section, BuildEditorContext context)
+    public override async Task<IDisplayResult?> EditAsync(ISite model, ImapSettings section, BuildEditorContext context)
     {
         if (!await AuthorizeAsync(context)) return null;
 
@@ -34,7 +34,7 @@ public class ImapSettingsDisplayDriver : SiteDisplayDriver<ImapSettings>
             .OnGroup(GroupId);
     }
 
-    public override async Task<IDisplayResult> UpdateAsync(ISite model, ImapSettings section, UpdateEditorContext context)
+    public override async Task<IDisplayResult?> UpdateAsync(ISite model, ImapSettings section, UpdateEditorContext context)
     {
         if (await AuthorizeAsync(context) &&
             await context.CreateModelAsync<ImapSettings>(Prefix) is { } viewModel)
