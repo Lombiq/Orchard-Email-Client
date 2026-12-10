@@ -19,10 +19,8 @@ public class ImapEmailClient : IEmailClient
 {
     private readonly Dictionary<uint, MimeMessage> _downloadedMessages = [];
     private readonly ImapSettings _imapSettings;
-    private ImapClient? _imapClient;
+    private ImapClient _imapClient;
     private bool _isDisposed;
-
-    private string ImapSettingsHost => _imapSettings.Host ?? throw new InvalidOperationException("Missing IMAP host configuration.");
 
     public ImapEmailClient(IOptionsSnapshot<ImapSettings> imapSettings) =>
         _imapSettings = imapSettings.Value;
@@ -32,7 +30,7 @@ public class ImapEmailClient : IEmailClient
         ArgumentNullException.ThrowIfNull(parameters);
 
         await InitializeImapClientAndConnectIfNeededAsync();
-        if (await OpenFolderAsync() is not { } folder) return [];
+        var folder = await OpenFolderAsync();
 
         var searchQuery = BuildSearchQuery(parameters);
 
@@ -65,13 +63,13 @@ public class ImapEmailClient : IEmailClient
         ValidateImapProtocol(emailMessage);
         var message = await GetOrDownloadMessageByUniqueIdAsync(emailMessage.Metadata.ImapUniqueId);
 
-        var attachmentEntity = message?.Attachments.FirstOrDefault(attachment =>
-            attachment.ContentDisposition?.FileName == attachmentMetadata.FileName);
+        var attachmentEntity = message.Attachments.FirstOrDefault(attachment =>
+            attachment.ContentDisposition.FileName == attachmentMetadata.FileName);
 
         return await SaveAttachmentToMemoryAsync(attachmentEntity);
     }
 
-    private async Task<MimeMessage?> GetOrDownloadMessageByUniqueIdAsync(uint uid, IMailFolder? openedFolder = null)
+    private async Task<MimeMessage> GetOrDownloadMessageByUniqueIdAsync(uint uid, IMailFolder openedFolder = null)
     {
         if (_downloadedMessages.TryGetValue(uid, out var message))
         {
@@ -82,22 +80,20 @@ public class ImapEmailClient : IEmailClient
         {
             await InitializeImapClientAndConnectIfNeededAsync();
             openedFolder = await OpenFolderAsync();
-
-            if (openedFolder == null)
-            {
-                return null;
-            }
         }
 
         var uniqueId = new UniqueId(uid);
-        _downloadedMessages.Add(uid, await openedFolder.GetMessageAsync(uniqueId));
+        message = await openedFolder.GetMessageAsync(uniqueId);
+        if (message == null) return null;
+
+        _downloadedMessages.Add(uid, message);
 
         return message;
     }
 
-    private SearchQuery? BuildSearchQuery(EmailFilterParameters parameters)
+    private SearchQuery BuildSearchQuery(EmailFilterParameters parameters)
     {
-        SearchQuery? searchQuery = null;
+        SearchQuery searchQuery = null;
 
         // Not using UID range search if we're on localhost as it's not supported by some dev servers.
         if (!IsLocalhost() && parameters.AfterImapUniqueId > 0)
@@ -154,7 +150,7 @@ public class ImapEmailClient : IEmailClient
             {
                 FileName = attachment.FileName,
                 MimeType = attachment.ContentType.MimeType,
-                Size = attachment.Content?.Stream?.Length ?? 0,
+                Size = attachment.Content.Stream?.Length ?? 0,
             }));
 
         return emailMessage;
@@ -163,10 +159,8 @@ public class ImapEmailClient : IEmailClient
     private static IEnumerable<EmailAddress> CreateEmailAddresses(IEnumerable<MailboxAddress> mailboxes) =>
         mailboxes.Select(m => new EmailAddress { DisplayName = m.Name, Address = m.Address });
 
-    private async Task<IMailFolder?> OpenFolderAsync(string? folderName = null)
+    private async Task<IMailFolder> OpenFolderAsync(string folderName = null)
     {
-        if (_imapClient == null) throw new InvalidOperationException("The IMAP client has not been initialized.");
-
         var folder = string.IsNullOrEmpty(folderName)
             ? _imapClient.Inbox
             : await _imapClient.GetFolderAsync(folderName);
@@ -180,15 +174,10 @@ public class ImapEmailClient : IEmailClient
         if (_imapClient?.IsConnected ?? false) return;
 
         _imapClient = new ImapClient();
-        var host = ImapSettingsHost;
-        await _imapClient.ConnectAsync(host, _imapSettings.Port, _imapSettings.UseSsl);
+        await _imapClient.ConnectAsync(_imapSettings.Host, _imapSettings.Port, _imapSettings.UseSsl);
 
-        var username = _imapSettings.RequireAuthentication
-            ? _imapSettings.Username ?? throw new InvalidOperationException("Missing IMAP username configuration.")
-            : "user";
-        var password = _imapSettings.RequireAuthentication
-            ? _imapSettings.Password ?? throw new InvalidOperationException("Missing IMAP password configuration.")
-            : string.Empty;
+        var username = _imapSettings.RequireAuthentication ? _imapSettings.Username : "user";
+        var password = _imapSettings.RequireAuthentication ? _imapSettings.Password : string.Empty;
         await _imapClient.AuthenticateAsync(username, password);
     }
 
@@ -200,21 +189,18 @@ public class ImapEmailClient : IEmailClient
         }
     }
 
-    private static async Task<MemoryStream> SaveAttachmentToMemoryAsync(MimeEntity? attachment)
+    private static async Task<MemoryStream> SaveAttachmentToMemoryAsync(MimeEntity attachment)
     {
         var stream = new MemoryStream();
-        if (attachment is MessagePart { Message: { } rfc822Message })
+        if (attachment is MessagePart rfc822)
         {
-            await rfc822Message.WriteToAsync(stream);
+            await rfc822.Message.WriteToAsync(stream);
         }
-        else if (attachment is not null)
+        else
         {
             var part = (MimePart)attachment;
 
-            if (part.Content is { } content)
-            {
-                await content.DecodeToAsync(stream);
-            }
+            await part.Content.DecodeToAsync(stream);
         }
 
         stream.Position = 0;
@@ -223,7 +209,7 @@ public class ImapEmailClient : IEmailClient
     }
 
     private bool IsLocalhost() =>
-        Dns.GetHostAddresses(ImapSettingsHost).Exists(IPAddress.IsLoopback);
+        Dns.GetHostAddresses(_imapSettings.Host).Exists(IPAddress.IsLoopback);
 
     #region IDisposable
 
