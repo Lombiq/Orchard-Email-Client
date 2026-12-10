@@ -46,10 +46,10 @@ public class ImapEmailClient : IEmailClient
         var messages = new List<EmailMessage>();
         foreach (var uid in uids)
         {
-            if (await GetOrDownloadMessageByUniqueIdAsync(uid, folder) is { } mimeMessage)
-            {
-                messages.Add(MapToEmailMessage(mimeMessage, folder.FullName, uid));
-            }
+            var mimeMessage = await GetOrDownloadMessageByUniqueIdAsync(uid, folder);
+            if (mimeMessage == null) continue;
+
+            messages.Add(MapToEmailMessage(mimeMessage, folder.FullName, uid));
         }
 
         return messages;
