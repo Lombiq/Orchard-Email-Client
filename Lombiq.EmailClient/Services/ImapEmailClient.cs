@@ -19,7 +19,7 @@ public class ImapEmailClient : IEmailClient
 {
     private readonly Dictionary<uint, MimeMessage> _downloadedMessages = [];
     private readonly ImapSettings _imapSettings;
-    private ImapClient _imapClient;
+    private ImapClient? _imapClient;
     private bool _isDisposed;
 
     public ImapEmailClient(IOptionsSnapshot<ImapSettings> imapSettings) =>
@@ -53,7 +53,7 @@ public class ImapEmailClient : IEmailClient
         return messages;
     }
 
-    public async Task<Stream> GetAttachmentStreamAsync(
+    public async Task<Stream?> GetAttachmentStreamAsync(
         EmailMessage emailMessage,
         AttachmentMetadata attachmentMetadata)
     {
@@ -61,15 +61,18 @@ public class ImapEmailClient : IEmailClient
         ArgumentNullException.ThrowIfNull(attachmentMetadata);
 
         ValidateImapProtocol(emailMessage);
-        var message = await GetOrDownloadMessageByUniqueIdAsync(emailMessage.Metadata.ImapUniqueId);
+        if (await GetOrDownloadMessageByUniqueIdAsync(emailMessage.Metadata.ImapUniqueId) is not { } message)
+        {
+            return null;
+        }
 
         var attachmentEntity = message.Attachments.FirstOrDefault(attachment =>
-            attachment.ContentDisposition.FileName == attachmentMetadata.FileName);
+            attachment.ContentDisposition?.FileName == attachmentMetadata.FileName);
 
         return await SaveAttachmentToMemoryAsync(attachmentEntity);
     }
 
-    private async Task<MimeMessage> GetOrDownloadMessageByUniqueIdAsync(uint uid, IMailFolder openedFolder = null)
+    private async Task<MimeMessage?> GetOrDownloadMessageByUniqueIdAsync(uint uid, IMailFolder? openedFolder = null)
     {
         if (_downloadedMessages.TryGetValue(uid, out var message))
         {
@@ -83,17 +86,18 @@ public class ImapEmailClient : IEmailClient
         }
 
         var uniqueId = new UniqueId(uid);
-        message = await openedFolder.GetMessageAsync(uniqueId);
-        if (message == null) return null;
-
-        _downloadedMessages.Add(uid, message);
+        if (await openedFolder.GetMessageAsync(uniqueId) is { } downloadedMessage)
+        {
+            _downloadedMessages.Add(uid, downloadedMessage);
+            message = downloadedMessage;
+        }
 
         return message;
     }
 
-    private SearchQuery BuildSearchQuery(EmailFilterParameters parameters)
+    private SearchQuery? BuildSearchQuery(EmailFilterParameters parameters)
     {
-        SearchQuery searchQuery = null;
+        SearchQuery? searchQuery = null;
 
         // Not using UID range search if we're on localhost as it's not supported by some dev servers.
         if (!IsLocalhost() && parameters.AfterImapUniqueId > 0)
