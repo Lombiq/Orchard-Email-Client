@@ -14,7 +14,7 @@ public class EmailMetadata
     /// <summary>
     /// Gets or sets the name of the protocol used to fetch the email (e.g., "IMAP", "JMAP", "GMAIL_API").
     /// </summary>
-    public string Protocol { get; set; }
+    public required string Protocol { get; set; }
 
     /// <summary>
     /// Gets or sets the unique identifier (i.e., UID) of the email if the protocol is IMAP.
@@ -25,7 +25,7 @@ public class EmailMetadata
     /// <summary>
     /// Gets or sets the name of the folder where the email is stored (e.g., "INBOX", "Sent").
     /// </summary>
-    public string FolderName { get; set; }
+    public required string FolderName { get; set; }
 
     /// <summary>
     /// Gets or sets a value indicating whether the email is a reply to another email.

@@ -13,5 +13,5 @@ public class EmailAddress
     /// <summary>
     /// Gets or sets the actual email address (e.g., "john.doe@example.com").
     /// </summary>
-    public string Address { get; set; }
+    public required string Address { get; set; }
 }

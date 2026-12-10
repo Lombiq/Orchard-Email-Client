@@ -15,7 +15,7 @@ public class AttachmentMetadata
     /// <summary>
     /// Gets or sets the MIME type of the attachment (e.g., <see cref="MediaTypeNames.Application.Pdf"/>).
     /// </summary>
-    public string MimeType { get; set; }
+    public required string MimeType { get; set; }
 
     /// <summary>
     /// Gets or sets the size of the attachment in bytes.
