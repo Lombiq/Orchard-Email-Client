@@ -19,5 +19,5 @@ public interface IEmailClient : IDisposable
     /// <summary>
     /// Gets the attachment stream for the given attachment of an email message.
     /// </summary>
-    Task<Stream> GetAttachmentStreamAsync(EmailMessage emailMessage, AttachmentMetadata attachmentMetadata);
+    Task<Stream?> GetAttachmentStreamAsync(EmailMessage emailMessage, AttachmentMetadata attachmentMetadata);
 }

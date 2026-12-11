@@ -11,12 +11,12 @@ public class EmailHeader
     /// <summary>
     /// Gets or sets the subject line of the email.
     /// </summary>
-    public string Subject { get; set; }
+    public string? Subject { get; set; }
 
     /// <summary>
     /// Gets or sets the sender of the email, including their display name and email address.
     /// </summary>
-    public EmailAddress Sender { get; set; }
+    public EmailAddress? Sender { get; set; }
 
     /// <summary>
     /// Gets the primary recipients of the email (To field).
