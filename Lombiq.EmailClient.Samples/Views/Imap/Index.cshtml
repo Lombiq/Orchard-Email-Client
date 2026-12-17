@@ -9,13 +9,13 @@
     @foreach (var emailMessage in Model)
     {
         <li class="email">
-            <div class="email__sender"><strong>@T["Sender:"]</strong> @emailMessage.Header.Sender.Address</div>
+            <div class="email__sender"><strong>@T["Sender:"]</strong> @emailMessage.Header.Sender?.Address</div>
             <div class="email__sent"><strong>@T["Sent UTC:"]</strong> @emailMessage.Header.SentDateUtc?.ToString("o", CultureInfo.InvariantCulture)</div>
             <div class="email__subject"><strong>@T["Subject:"]</strong> @emailMessage.Header.Subject</div>
             <div class="email__body">
                 <strong>@T["Body:"]</strong>
                 <code>
-                    @Html.Raw(emailMessage.Content.Body.Body)
+                    @Html.Raw(emailMessage.Content?.Body?.Body)
                 </code>
             </div>
         </li>

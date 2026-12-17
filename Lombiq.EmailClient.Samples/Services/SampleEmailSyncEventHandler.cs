@@ -21,7 +21,7 @@ public class SampleEmailSyncEventHandler : IEmailSyncEventHandler
         _logger.LogDebug(
             "Email synced (subject: {Subject}, sender: {Sender})",
             emailMessage.Header.Subject,
-            emailMessage.Header.Sender.Address);
+            emailMessage.Header.Sender?.Address);
 
         return Task.CompletedTask;
     }
