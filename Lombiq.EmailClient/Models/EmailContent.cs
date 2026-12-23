@@ -10,7 +10,7 @@ public class EmailContent
     /// <summary>
     /// Gets or sets the body of the email, including its content and format information.
     /// </summary>
-    public EmailBody Body { get; set; }
+    public EmailBody? Body { get; set; }
 
     /// <summary>
     /// Gets the metadata of the attachments associated with this email.

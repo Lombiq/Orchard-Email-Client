@@ -16,7 +16,7 @@ public class EmailSyncController : Controller
         // The email sync operation might take a while so it's recommended to run it after the request.
         await HttpBackgroundJob.ExecuteAfterEndOfRequestAsync(nameof(EmailSyncController), scope =>
         {
-            var service = scope.ServiceProvider.GetService<IEmailSyncService>();
+            var service = scope.ServiceProvider.GetRequiredService<IEmailSyncService>();
 
             // This method fetches the next batch of emails from the IMAP server. When it syncs an email it calls the
             // EmailSyncedAsync method of the registered email sync event handlers.

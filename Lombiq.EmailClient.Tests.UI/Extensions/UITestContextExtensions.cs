@@ -25,7 +25,7 @@ public static class UITestContextExtensions
         await context.GoToAdminRelativeUrlAsync("/Settings/ImapSettings");
         await context.FillInWithRetriesAsync(
             By.Id("ISite_ImapSettings_Port"),
-            context.SmtpServiceRunningContext.ImapPort.ToTechnicalString());
+            context.SmtpServiceRunningContext?.ImapPort.ToTechnicalString());
         await context.ClickReliablyOnSubmitAsync();
     }
 }
