@@ -19,6 +19,6 @@ public static class TestEmailPaths
     [
         SampleImportant1Path,
         SampleImportant2Path,
-        SampleNotImportantPath
+        SampleNotImportantPath,
     ];
 }
