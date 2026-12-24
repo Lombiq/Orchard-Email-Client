@@ -10,6 +10,6 @@ using static Lombiq.EmailClient.Constants.FeatureIds;
     Category = "Email",
     Dependencies = [
         Imap,
-        EmailSync
+        EmailSync,
     ]
 )]
